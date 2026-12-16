@@ -29,6 +29,8 @@ module.exports = {
     // 'no-constant-condition ': 'off',
     // 'space-before-function-paren': 'off',
     // 'no-useless-constructor': 'off',
+    'camelcase': 'off',
+    'no-new-func': 'off',
     'no-unused-vars': process.env.NODE_ENV === 'production' ? warn : off,
     // 'padded-blocks': 'off',
     // 'no-trailing-spaces': 'off',

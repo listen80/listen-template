@@ -5,16 +5,16 @@
  * @param {*} value - 需要转换为字符串的值
  * @returns {string} - 转换后的字符串
  */
-function toString(value) {
+function toString (value) {
   // 检查值是否为 undefined 或 null
-  if (value == undefined) {
+  if (value === undefined || value === null) {
     // 如果是，则将值设置为空字符串
-    value = "";
+    value = ''
   } else {
     // 否则，通过拼接空字符串将值转换为字符串
-    value += "";
+    value += ''
   }
-  return value;
+  return value
 }
 
 /**
@@ -22,12 +22,12 @@ function toString(value) {
  * 键为需要转义的特殊字符，值为对应的 HTML 实体编码。
  */
 const map = {
-  "<": "&#60;",
-  ">": "&#62;",
-  '"': "&#34;",
-  "'": "&#39;",
-  "&": "&#38;",
-};
+  '<': '&#60;',
+  '>': '&#62;',
+  '"': '&#34;',
+  "'": '&#39;',
+  '&': '&#38;',
+}
 
 /**
  * 对传入的值进行 HTML 特殊字符转义。
@@ -35,12 +35,12 @@ const map = {
  * @param {*} value - 需要进行转义的值
  * @returns {string} - 转义后的字符串
  */
-function escape(value) {
+function escape (value) {
   // 先将值转换为字符串，然后替换特殊字符
   return toString(value).replace(/&(?![\w#]+;)|[<>"']/g, function (s) {
     // 根据映射对象返回对应的 HTML 实体编码
-    return map[s];
-  });
+    return map[s]
+  })
 }
 
 /**
@@ -49,9 +49,9 @@ function escape(value) {
  * @param {*} obj - 需要检查的对象
  * @returns {boolean} - 如果对象类似数组则返回 true，否则返回 false
  */
-function ArrayLike(obj) {
+function ArrayLike (obj) {
   // 检查对象是否存在且 length 属性是否为数值类型
-  return obj && typeof obj.length === "number";
+  return obj && typeof obj.length === 'number'
 }
 
 /**
@@ -65,42 +65,42 @@ function ArrayLike(obj) {
  * @param {Array|Object|Map|Set} data - 需要遍历的数据
  * @param {Function} callback - 对每个元素执行的回调函数
  */
-function forEach(data, callback) {
+function forEach (data, callback) {
   // 空值直接返回
-  if (data == null) return;
+  if (data == null) return
   // 字符串、函数不做枚举
-  if (typeof data === "string" || typeof data === "function") return;
+  if (typeof data === 'string' || typeof data === 'function') return
 
-  var index = 0;
+  let index = 0
 
   // Map：取键值对
-  if (typeof Map !== "undefined" && data instanceof Map) {
+  if (typeof Map !== 'undefined' && data instanceof Map) {
     data.forEach(function (value, key) {
-      callback.call(data, value, key, index++);
-    });
-    return;
+      callback.call(data, value, key, index++)
+    })
+    return
   }
 
   // Set：键与值相同
-  if (typeof Set !== "undefined" && data instanceof Set) {
+  if (typeof Set !== 'undefined' && data instanceof Set) {
     data.forEach(function (value) {
-      callback.call(data, value, index, index++);
-    });
-    return;
+      callback.call(data, value, index, index++)
+    })
+    return
   }
 
   // 类数组（数组、arguments、NodeList 等）
   if (ArrayLike(data)) {
-    for (var i = 0, len = data.length; i < len; i++) {
-      callback.call(data, data[i], i, index++);
+    for (let i = 0, len = data.length; i < len; i++) {
+      callback.call(data, data[i], i, index++)
     }
-    return;
+    return
   }
 
   // 普通对象（规避直接访问对象原型方法）
-  for (var key in data) {
+  for (const key in data) {
     if (Object.prototype.hasOwnProperty.call(data, key)) {
-      callback.call(data, data[key], key, index++);
+      callback.call(data, data[key], key, index++)
     }
   }
 }
@@ -113,4 +113,4 @@ module.exports = {
   toString,
   forEach,
   escape,
-};
+}
