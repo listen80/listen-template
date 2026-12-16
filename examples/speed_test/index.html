@@ -85,7 +85,7 @@
     listen-template
     <ul>
       {for $d.list}
-      <li>用户: {$v.user}/ 网站：{$v.site}</li>{/for}
+      <li>用户: {$v.user|raw}/ 网站：{$v.site}</li>{/for}
     </ul>
   </script>
   <script src="lib/baiduTemplate.js"></script>

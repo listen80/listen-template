@@ -30,10 +30,24 @@ plugins.push(terser());
 export default {
   plugins,
   input: "src/index.js",
-  output: {
-    name: "lt",
-    file: "dist/lt.min.js",
-    format: "umd",
-    intro: "// const DEVELOPMENT = ",
-  },
+  output: [
+    // 浏览器全局 UMD（示例页与 <script> 直接引用）
+    {
+      name: "lt",
+      file: "dist/lt.min.js",
+      format: "umd",
+      intro: "// const DEVELOPMENT = ",
+    },
+    // Node / CommonJS 产物
+    {
+      file: "dist/lt.cjs.js",
+      format: "cjs",
+      exports: "default",
+    },
+    // ES Module 产物（.mjs 避免包类型推断告警）
+    {
+      file: "dist/lt.esm.mjs",
+      format: "esm",
+    },
+  ],
 };

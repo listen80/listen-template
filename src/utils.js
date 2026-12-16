@@ -2,8 +2,8 @@
  * 将传入的值转换为字符串类型。
  * 如果传入的值为 undefined 或 null，则返回空字符串。
  * 否则，将该值转换为字符串并返回。
- * @param {*} value - 需要转换为字符串的值。
- * @returns {string} - 转换后的字符串。
+ * @param {*} value - 需要转换为字符串的值
+ * @returns {string} - 转换后的字符串
  */
 function toString(value) {
   // 检查值是否为 undefined 或 null
@@ -32,8 +32,8 @@ const map = {
 /**
  * 对传入的值进行 HTML 特殊字符转义。
  * 首先将传入的值转换为字符串，然后替换其中的特殊字符为对应的 HTML 实体编码。
- * @param {*} value - 需要进行转义的值。
- * @returns {string} - 转义后的字符串。
+ * @param {*} value - 需要进行转义的值
+ * @returns {string} - 转义后的字符串
  */
 function escape(value) {
   // 先将值转换为字符串，然后替换特殊字符
@@ -46,8 +46,8 @@ function escape(value) {
 /**
  * 检查一个对象是否类似数组。
  * 类似数组的对象需要满足非 null 且具有一个数值类型的 length 属性。
- * @param {*} obj - 需要检查的对象。
- * @returns {boolean} - 如果对象类似数组则返回 true，否则返回 false。
+ * @param {*} obj - 需要检查的对象
+ * @returns {boolean} - 如果对象类似数组则返回 true，否则返回 false
  */
 function ArrayLike(obj) {
   // 检查对象是否存在且 length 属性是否为数值类型
@@ -55,31 +55,52 @@ function ArrayLike(obj) {
 }
 
 /**
- * 遍历数组或对象，并对每个元素执行回调函数。
- * 如果传入的是类似数组的对象，则使用 for 循环遍历；如果是普通对象，则使用 for...in 循环遍历。
- * @param {Array|Object} data - 需要遍历的数组或对象。
- * @param {Function} callback - 对每个元素执行的回调函数，接收三个参数：元素值、元素索引或键、计数器。
+ * 遍历数组、类数组、Map、Set 或普通对象，并对每个元素执行回调函数。
+ * 回调签名统一为 callback(value, key, index)：
+ *  - 数组/类数组：value=元素，key=下标，index=序号
+ *  - Map：value=值，key=键，index=序号
+ *  - Set：value=元素，key=元素，index=序号
+ *  - 普通对象：value=属性值，key=属性名，index=序号
+ * 字符串、函数、null/undefined 不做枚举。
+ * @param {Array|Object|Map|Set} data - 需要遍历的数据
+ * @param {Function} callback - 对每个元素执行的回调函数
  */
 function forEach(data, callback) {
-  var i,
-    len,
-    count = 0;
-  // 检查 data 是否为类似数组的对象
+  // 空值直接返回
+  if (data == null) return;
+  // 字符串、函数不做枚举
+  if (typeof data === "string" || typeof data === "function") return;
+
+  var index = 0;
+
+  // Map：取键值对
+  if (typeof Map !== "undefined" && data instanceof Map) {
+    data.forEach(function (value, key) {
+      callback.call(data, value, key, index++);
+    });
+    return;
+  }
+
+  // Set：键与值相同
+  if (typeof Set !== "undefined" && data instanceof Set) {
+    data.forEach(function (value) {
+      callback.call(data, value, index, index++);
+    });
+    return;
+  }
+
+  // 类数组（数组、arguments、NodeList 等）
   if (ArrayLike(data)) {
-    // 使用 for 循环遍历类似数组的对象
-    for (i = 0, len = data.length; i < len; i++) {
-      // 调用回调函数，将 this 指向 data
-      callback.call(data, data[i], i, i);
+    for (var i = 0, len = data.length; i < len; i++) {
+      callback.call(data, data[i], i, index++);
     }
-  } else {
-    // 使用 for...in 循环遍历普通对象
-    for (i in data) {
-      // 检查属性是否为对象自身的属性
-      if (data.hasOwnProperty(i)) {
-        // 调用回调函数，将 this 指向 data，并更新计数器
-        callback.call(data, data[i], i, count);
-        count++;
-      }
+    return;
+  }
+
+  // 普通对象（规避直接访问对象原型方法）
+  for (var key in data) {
+    if (Object.prototype.hasOwnProperty.call(data, key)) {
+      callback.call(data, data[key], key, index++);
     }
   }
 }

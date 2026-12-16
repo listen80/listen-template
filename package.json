@@ -2,11 +2,21 @@
   "name": "listen-template",
   "version": "1.0.3",
   "description": "A simple, lightweight and fast template",
-  "main": "dist/lt.min.js",
+  "main": "dist/lt.cjs.js",
+  "module": "dist/lt.esm.mjs",
+  "browser": "dist/lt.min.js",
+  "exports": {
+    ".": {
+      "import": "./dist/lt.esm.mjs",
+      "require": "./dist/lt.cjs.js",
+      "browser": "./dist/lt.min.js"
+    }
+  },
   "scripts": {
     "build": "rollup -c --environment NODE_ENV:production",
     "start": "rollup -c --environment NODE_ENV:development -w --sourcemap",
-    "lint": "eslint --ext .js src"
+    "lint": "eslint --ext .js src",
+    "test": "node --test test/*.test.js"
   },
   "author": "listen80",
   "repository": {

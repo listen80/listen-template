@@ -38,21 +38,33 @@ function build(tpl) {
 function lt(tpl, id) {
   // 将 tpl 转换为字符串
   tpl += "";
-  let el;
+  // 缓存键：显式传入的 id 优先，否则用模板字符串 / 元素 ID 本身；查找与写入共用同一键
+  const key = id || tpl;
   // 检查缓存中是否已经存在该模板的渲染函数
-  if (cache[tpl]) {
-    return cache[tpl];
-  } 
-  // 尝试通过 ID 获取 HTML 元素
-  else if ((el = document.getElementById(tpl))) {
-    // 如果未提供 id，则使用 tpl 作为 id
-    id = id || tpl;
+  if (cache[key]) {
+    return cache[key];
+  }
+  // 浏览器环境下尝试通过 ID 获取 HTML 元素；Node / SSR 环境没有 document，直接跳过
+  let el;
+  if (typeof document !== "undefined" && (el = document.getElementById(tpl))) {
     // 获取 HTML 元素的内部 HTML 作为模板字符串
     tpl = el.innerHTML;
   }
   // 构建渲染函数并缓存，然后返回该函数
-  return (cache[id] = build(tpl));
+  return (cache[key] = build(tpl));
 }
+
+// 缓存管理 API
+lt.cache = {
+  /**
+   * 清空所有已编译模板的缓存
+   */
+  clear: function () {
+    Object.keys(cache).forEach(function (k) {
+      delete cache[k];
+    });
+  },
+};
 
 // 将 escape 函数挂载到 lt 对象上
 lt.$e = escape;

@@ -29,6 +29,36 @@ function for_html(code) {
 }
 
 /**
+ * 将模板源码切分为 HTML 文本段与指令段。
+ * 反斜杠转义的 \{ \} 视为字面花括号，不参与指令分段。
+ * @param {string} source - 模板源代码
+ * @returns {Array<{js: boolean, text: string}>}
+ */
+function splitSegments(source) {
+  var segs = [];
+  var buf = "";
+  var inJs = false;
+  for (var i = 0; i < source.length; i++) {
+    var ch = source[i];
+    // 转义花括号：去掉反斜杠，保留字面括号字符
+    if (ch === "\\" && (source[i + 1] === "{" || source[i + 1] === "}")) {
+      buf += source[i + 1];
+      i++;
+      continue;
+    }
+    if (ch === "{" || ch === "}") {
+      segs.push({ js: inJs, text: buf });
+      buf = "";
+      inJs = !inJs;
+      continue;
+    }
+    buf += ch;
+  }
+  segs.push({ js: inJs, text: buf });
+  return segs;
+}
+
+/**
  * 根据输入的代码关键字，将自定义语法转换为 JavaScript 代码
  * @param {string} code - 需要处理的自定义语法代码字符串
  * @returns {string} - 转换后的 JavaScript 代码字符串
@@ -61,7 +91,7 @@ function for_js(code) {
       break;
 
     case "for":
-      // 确保循环变量有默认值
+      // 确保循环变量有默认值：集合、值、键、序号
       split[0] = split[0] || "$d";
       split[1] = split[1] || "$v";
       split[2] = split[2] || "$k";
@@ -89,10 +119,13 @@ function for_js(code) {
       code = echo("$t(" + split[0] + ")(" + split[1] + ")");
       break;
 
-    default:
-      // 默认处理，对代码进行处理并追加到 $o
-      code = echo("$s(" + code + ")");
+    default: {
+      // 普通插值：默认 HTML 转义；尾部 |raw 表示原样输出
+      var expr = code.replace(/\|\s*raw\s*$/, "").replace(/^\s+|\s+$/g, "");
+      var isRaw = /\|\s*raw\s*$/.test(code);
+      code = isRaw ? echo("$s(" + expr + ")") : echo("$e(" + expr + ")");
       break;
+    }
   }
   return code;
 }
@@ -105,11 +138,10 @@ function for_js(code) {
 function compile(source) {
   // 初始化代码字符串，定义一些变量和初始值
   var code = "'use strict';var $t=this,$e=$t.$e,$f=$t.$f,$s=$t.$s,$o='';";
-  // 按 { 或 } 分割源代码
-  var codes = source.split(/\{|\}/);
-  for (var i = 0, len = codes.length; i < len; i++) {
-    // 偶数索引处理 HTML 代码，奇数索引处理自定义语法代码
-    i % 2 === 0 ? (code += for_html(codes[i])) : (code += for_js(codes[i]));
+  var segments = splitSegments(source);
+  for (var i = 0, len = segments.length; i < len; i++) {
+    // js 段走指令编译，其余段按 HTML 文本处理
+    code += segments[i].js ? for_js(segments[i].text) : for_html(segments[i].text);
   }
   // 添加返回语句
   code += "return $o;";
