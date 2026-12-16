@@ -1,7 +1,7 @@
 import commonjs from "@rollup/plugin-commonjs"; // 使用commonjs
 import resolve from "@rollup/plugin-node-resolve"; // 加载第三方库
 
-import { terser } from "rollup-plugin-terser"; // 压缩代码
+import terser from "@rollup/plugin-terser"; // 压缩代码
 import serve from "rollup-plugin-serve"; // 启动服务
 
 import replace from "rollup-plugin-replace"; // 注入环境变量
