@@ -59,7 +59,7 @@ function ArrayLike (obj) {
  * 回调签名统一为 callback(value, key, index)：
  *  - 数组/类数组：value=元素，key=下标，index=序号
  *  - Map：value=值，key=键，index=序号
- *  - Set：value=元素，key=元素，index=序号
+ *  - Set：value=元素，key=下标，index=序号
  *  - 普通对象：value=属性值，key=属性名，index=序号
  * 字符串、函数、null/undefined 不做枚举。
  * @param {Array|Object|Map|Set} data - 需要遍历的数据
